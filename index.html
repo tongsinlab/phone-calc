@@ -202,9 +202,12 @@ function render(){
 
   const typeName = {support:'통신사 지원금',select:'선택약정 25%',none:'할인 없음'};
   report = '[휴대폰 견적 진단 요청]\n기종: (적어주세요)\n가입 유형: (번호이동 / 기기변경 / 신규)\n궁금한 점: (적어주세요)\n';
+  const num = s => Number(String(s).replace(/[,\s원]/g,''))||0;
   for(const k of keys){
     const x=v[k], y=r[k];
-    report += `\n■ ${x.name}\n· 출고가 ${won(y.price)} / ${typeName[y.type]}\n· 지원금 ${won(y.type==='support'?Number(String(x.support).replace(/[,\s원]/g,''))||0:0)}, 추가 지원금 ${won(Number(String(x.extra).replace(/[,\s원]/g,''))||0)}\n· 할부 ${y.months}개월 (연 ${x.rate||0}%)\n· 요금제 ${x.plan1||0}원 ${y.keep}개월 → ${x.plan2||0}원\n· 부가서비스 총 ${won(y.addon)}${x.ret?'\n· 기기 반납 조건 있음':''}\n· 24개월 총액 ${won(y.total)} (월평균 ${won(y.avg)})\n`;
+    const payText = y.months ? `할부 ${y.months}개월 (연 ${x.rate||0}%)` : `기기값 일시불 ${won(y.upfront)}`;
+    const planText = y.keep>=24 ? `${won(num(x.plan1))} (24개월)` : `${won(num(x.plan1))} ${y.keep}개월 → ${won(num(x.plan2))}`;
+    report += `\n■ ${x.name}\n· 출고가 ${won(y.price)} / ${typeName[y.type]}\n· 지원금 ${won(y.type==='support'?num(x.support):0)}, 추가 지원금 ${won(num(x.extra))}\n· ${payText}\n· 요금제 ${planText}\n· 부가서비스 총 ${won(y.addon)}${x.ret?'\n· 기기 반납 조건 있음':''}\n· 24개월 총액 ${won(y.total)} (월평균 ${won(y.avg)})\n`;
   }
 }
 
