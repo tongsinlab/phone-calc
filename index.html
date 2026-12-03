@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>휴대폰 견적 계산기 | 통신비절약연구소</title>
+<style>
+:root{--navy:#0f2a4a;--mint:#1d8f7d;--yellow:#ffd23f;--bg:#f4f7fb;--line:#dbe3ee;--sub:#53677d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","맑은 고딕",-apple-system,sans-serif;background:var(--bg);color:var(--navy);line-height:1.6;word-break:keep-all}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header{background:var(--navy);color:#fff;border-radius:16px;padding:20px}
+header h1{font-size:23px;letter-spacing:-.5px}
+header p{font-size:14px;color:#cfe0f2;margin-top:4px}
+.trust{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.trust span{font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:3px 10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:640px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:17px;margin-bottom:4px}
+h3{font-size:13px;color:var(--mint);margin:16px 0 2px;border-top:1px solid var(--line);padding-top:10px}
+label{display:block;font-size:13px;font-weight:700;margin-top:10px}
+label small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+input[type=text],input[type=number],select{width:100%;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:3px}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.result{margin-top:12px}
+.big{font-size:27px;font-weight:900;letter-spacing:-1px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+tr.sum td{font-weight:900;font-size:15px;border-top:2px solid var(--navy)}
+.verdict{background:var(--yellow);border-radius:12px;padding:12px 14px;font-weight:900;margin-top:12px}
+.warn{background:#fdeceb;border-radius:10px;padding:10px 14px;margin-top:10px;font-size:13px}
+.warn ul{padding-left:18px}
+button{font:inherit;font-weight:900;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;background:var(--navy);color:#fff;margin-top:12px}
+button.light{background:#fff;color:var(--navy);border:1px solid var(--line)}
+textarea{width:100%;height:170px;margin-top:10px;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px;display:none}
+details{font-size:13px;margin-top:12px}
+summary{cursor:pointer;font-weight:900}
+details p{margin-top:8px;color:var(--sub)}
+footer{font-size:12px;color:var(--sub);padding:16px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>휴대폰 견적 계산기</h1>
+  <p>"기기값 0원"이 정말 싼지, 24개월 동안 실제로 내는 돈으로 비교합니다.</p>
+  <div class="trust"><span>입력값 저장·전송 안 함</span><span>광고·판매점 연결 없음</span><span>계산식 공개</span></div>
+</header>
+
+<div class="cols" id="forms"></div>
+<button class="light" id="sample">예시 숫자 넣어 보기</button>
+<button class="light" id="reset">모두 지우기</button>
+
+<div class="card result" id="result" aria-live="polite"></div>
+
+<div class="card result">
+  <button id="copy">결과 복사해서 카페에 질문하기</button>
+  <p style="font-size:13px;color:var(--sub);margin-top:8px">복사한 글을 카페 '휴대폰 견적 진단' 게시판에 붙여넣으세요. 매장 이름·판매자 연락처·내 전화번호는 적지 마세요.</p>
+  <textarea id="out" readonly></textarea>
+</div>
+
+<div class="card result">
+<details>
+  <summary>계산 방법 보기</summary>
+  <p>총액 = 처음 내는 돈 + 할부 원금 + 할부 이자 + 24개월 요금 + 부가서비스</p>
+  <p>할부 원금 = 출고가 − 통신사 지원금(지원금 방식일 때) − 추가 지원금 − 처음에 낸 기기값</p>
+  <p>할부 이자는 매달 같은 금액을 갚는 방식(원리금균등)으로 계산합니다. 할부가 24개월보다 길어도 남은 기기값까지 모두 총액에 넣습니다.</p>
+  <p>24개월 요금 = 처음 요금제 × 유지 개월 + 이후 요금제 × 남은 개월. 선택약정을 고르면 각 요금에서 25%를 빼고, 그 밖의 월 할인(가족결합 등)을 뺍니다.</p>
+</details>
+<details>
+  <summary>이 계산기가 반영하지 않는 것</summary>
+  <p>카드 제휴 할인(실적 조건), 사은품, 중도 해지 위약금, 기기 반납 가치, 가족의 결합 할인 변화는 넣지 않습니다. 해당되면 계약서와 통신사 고객센터에서 확인하세요.</p>
+</details>
+</div>
+
+<footer>통신비절약연구소 (cafe.naver.com/networksw) · 2026년 12월 작성<br>
+결과는 입력한 숫자로만 계산한 참고용입니다. 실제 청구액은 계약 조건, 일할 계산, 원 단위 처리에 따라 다를 수 있으니 계약 전 계약서의 금액을 꼭 확인하세요.</footer>
+</div>
+
+<script>
+const F = [
+ ['h','기기값'],
+ ['price','출고가 (원)'],
+ ['support','통신사 지원금 (원)','지원금 방식일 때만 적용'],
+ ['extra','추가 지원금 (원)','판매점이 계약서에 적어주는 금액'],
+ ['upfront','처음에 내는 기기값 (원)','현금·카드로 바로 내는 돈'],
+ ['months','할부 개월','일시불이면 0'],
+ ['rate','할부 이자 (연 %)','계약서 확인. 통신사 할부는 보통 5.9%'],
+ ['h','요금'],
+ ['type','할인 방식'],
+ ['plan1','처음 요금제 월 요금 (원)','할인 전 금액'],
+ ['keep','처음 요금제 유지 (개월)','바꿀 수 없으면 24'],
+ ['plan2','이후 요금제 월 요금 (원)','할인 전 금액'],
+ ['discount','그 밖의 월 할인 (원)','가족결합 등'],
+ ['h','추가 비용'],
+ ['addon','부가서비스 월 요금 (원)'],
+ ['addonM','부가서비스 유지 (개월)'],
+ ['etc','유심비 등 한 번 내는 돈 (원)'],
+ ['ret','기기 반납 조건이 있음']
+];
+const DEF = {months:'24',rate:'5.9',keep:'6'};
+const SAMPLE = {
+ A:{price:'1000000',support:'500000',extra:'100000',upfront:'0',months:'24',rate:'5.9',type:'support',plan1:'89000',keep:'6',plan2:'55000',discount:'0',addon:'10000',addonM:'3',etc:'7700'},
+ B:{price:'1000000',support:'0',extra:'0',upfront:'1000000',months:'0',rate:'0',type:'none',plan1:'33000',keep:'24',plan2:'33000',discount:'0',addon:'0',addonM:'0',etc:'7700'}
+};
+const NAMES = {A:'견적 A',B:'견적 B'};
+const $ = id => document.getElementById(id);
+const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+
+function build(k){
+  let h = `<div class="card"><h2>${NAMES[k]}</h2><label>이름 붙이기<input type="text" id="${k}_name" placeholder="${k==='A'?'예: 매장에서 받은 조건':'예: 자급제 + 알뜰폰'}" maxlength="30"></label>`;
+  for(const [id,text,help] of F){
+    const hint = help ? `<small>${help}</small>` : '';
+    if(id==='h') h += `<h3>${text}</h3>`;
+    else if(id==='type') h += `<label>${text}<select id="${k}_type"><option value="support">통신사 지원금 받기</option><option value="select">선택약정 (요금 25% 할인)</option><option value="none">할인 없음 (자급제·알뜰폰)</option></select></label>`;
+    else if(id==='ret') h += `<label class="check"><input type="checkbox" id="${k}_ret">${text}</label>`;
+    else h += `<label>${text}${hint}<input type="text" inputmode="${id==='rate'?'decimal':'numeric'}" id="${k}_${id}" value="${DEF[id]||''}" placeholder="0"></label>`;
+  }
+  return h + '</div>';
+}
+
+// 계산 (화면과 분리: 검산 가능)
+function calc(v){
+  const n = x => Math.max(0, Number(String(x ?? '').replace(/[,\s원]/g,'')) || 0);
+  const price = n(v.price), type = v.type || 'support';
+  const support = type==='support' ? n(v.support) : 0;
+  const principalRaw = price - support - n(v.extra) - n(v.upfront);
+  const principal = Math.max(0, principalRaw);
+  const months = Math.round(n(v.months)), r = n(v.rate)/100/12;
+  let monthly = 0, interest = 0, upfront = n(v.upfront);
+  if(months===0) upfront += principal;
+  else {
+    monthly = r>0 ? principal*r/(1-Math.pow(1+r,-months)) : principal/months;
+    interest = monthly*months - principal;
+  }
+  const financed = months===0 ? 0 : principal;
+  const keep = Math.min(24, Math.round(n(v.keep)));
+  const pay = p => Math.max(0, p*(type==='select'?0.75:1) - n(v.discount));
+  const planTotal = pay(n(v.plan1))*keep + pay(n(v.plan2))*(24-keep);
+  const addon = n(v.addon)*Math.min(24, Math.round(n(v.addonM)));
+  const etc = n(v.etc);
+  const total = upfront + etc + financed + interest + planTotal + addon;
+  return {price,type,upfront,etc,financed,interest,monthly,months,planTotal,addon,total,
+          avg:total/24, over:principalRaw<0, keep, empty: price===0 && n(v.plan1)===0 && n(v.plan2)===0,
+          noPlan2: keep<24 && n(v.plan2)===0};
+}
+
+function read(k){
+  const v = {};
+  for(const [id] of F){ if(id!=='h' && id!=='ret') v[id] = $(`${k}_${id}`).value; }
+  v.ret = $(`${k}_ret`).checked;
+  v.name = $(`${k}_name`).value.trim() || NAMES[k];
+  return v;
+}
+
+function warnings(v,r){
+  const w = [];
+  if(r.over) w.push('지원금과 처음 내는 돈의 합이 출고가보다 큽니다. 숫자를 확인하세요.');
+  if(r.noPlan2) w.push('이후 요금제 월 요금이 비어 있어 0원으로 계산됐습니다.');
+  if(r.months>24) w.push(`할부가 ${r.months}개월입니다. 월 납입금이 작아 보여도 24개월 뒤에도 계속 냅니다.`);
+  if(r.keep>=6 && r.type!=='none') w.push('요금제 유지 조건을 어기면 어떤 불이익이 있는지 계약서에서 확인하세요.');
+  if(r.addon>0) w.push('부가서비스는 해지 가능한 날짜를 달력에 적어두세요.');
+  if(v.ret) w.push('기기 반납 조건은 24개월 뒤 폰을 돌려줘야 할 수 있습니다. 파손 시 추가 비용도 확인하세요.');
+  return w;
+}
+
+let report = '';
+function render(){
+  let bad = false;
+  for(const el of document.querySelectorAll('input[inputmode]')){
+    const wrong = !/^\d*(\.\d+)?$/.test(el.value.replace(/[,\s원]/g,''));
+    el.style.borderColor = wrong ? '#d63b33' : '';
+    bad = bad || wrong;
+  }
+  if(bad){ report=''; $('result').innerHTML = '<div class="warn">빨간 칸은 숫자만 입력해 주세요. 예: 100만원은 1000000</div>'; return; }
+  const v = {A:read('A'),B:read('B')};
+  const r = {A:calc(v.A),B:calc(v.B)};
+  const keys = ['A','B'].filter(k => !r[k].empty);
+  const box = $('result');
+  if(!keys.length){ box.innerHTML = '<p>출고가와 요금제를 입력하면 여기에 결과가 나옵니다. 견적 하나만 넣어도 됩니다.</p>'; report=''; return; }
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const rows = [['처음에 내는 돈',k=>r[k].upfront+r[k].etc],['할부 원금',k=>r[k].financed],['할부 이자',k=>r[k].interest],['24개월 요금',k=>r[k].planTotal],['부가서비스',k=>r[k].addon]];
+  let h = `<h2>24개월 총액</h2><table><tr><th>항목</th>${keys.map(k=>`<th>${esc(v[k].name)}</th>`).join('')}</tr>`;
+  for(const [t,f] of rows) h += `<tr><td>${t}</td>${keys.map(k=>`<td>${won(f(k))}</td>`).join('')}</tr>`;
+  h += `<tr class="sum"><td>총액</td>${keys.map(k=>`<td>${won(r[k].total)}</td>`).join('')}</tr>`;
+  h += `<tr><td>한 달 평균</td>${keys.map(k=>`<td>${won(r[k].avg)}</td>`).join('')}</tr>`;
+  h += `<tr><td>월 할부금</td>${keys.map(k=>`<td>${r[k].months?won(r[k].monthly)+' × '+r[k].months:'일시불'}</td>`).join('')}</tr></table>`;
+  let verdict;
+  if(keys.length===2){
+    const d = r.A.total - r.B.total;
+    verdict = Math.round(d)===0 ? '두 견적의 총액이 같습니다.' : `${esc(v[d>0?'B':'A'].name)} 쪽이 24개월 동안 ${won(Math.abs(d))} 덜 냅니다.`;
+  } else verdict = `24개월 동안 ${won(r[keys[0]].total)}, 한 달 평균 ${won(r[keys[0]].avg)}입니다.`;
+  h += `<div class="verdict">${verdict}</div>`;
+  if(keys.length===2) h += '<p style="font-size:12px;color:var(--sub);margin-top:6px">두 견적의 데이터 제공량이 다르면 총액만으로 판단하지 마세요.</p>';
+  for(const k of keys){
+    const w = warnings(v[k],r[k]);
+    if(w.length) h += `<div class="warn"><b>${esc(v[k].name)} 확인할 점</b><ul>${w.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  }
+  box.innerHTML = h;
+
+  const typeName = {support:'통신사 지원금',select:'선택약정 25%',none:'할인 없음'};
+  report = '[휴대폰 견적 진단 요청]\n기종: (적어주세요)\n가입 유형: (번호이동 / 기기변경 / 신규)\n궁금한 점: (적어주세요)\n';
+  for(const k of keys){
+    const x=v[k], y=r[k];
+    report += `\n■ ${x.name}\n· 출고가 ${won(y.price)} / ${typeName[y.type]}\n· 지원금 ${won(y.type==='support'?Number(String(x.support).replace(/[,\s원]/g,''))||0:0)}, 추가 지원금 ${won(Number(String(x.extra).replace(/[,\s원]/g,''))||0)}\n· 할부 ${y.months}개월 (연 ${x.rate||0}%)\n· 요금제 ${x.plan1||0}원 ${y.keep}개월 → ${x.plan2||0}원\n· 부가서비스 총 ${won(y.addon)}${x.ret?'\n· 기기 반납 조건 있음':''}\n· 24개월 총액 ${won(y.total)} (월평균 ${won(y.avg)})\n`;
+  }
+}
+
+function fill(data){
+  for(const k of ['A','B']){
+    for(const [id] of F){
+      if(id==='h') continue;
+      const el = $(`${k}_${id}`);
+      if(id==='ret') el.checked = false;
+      else el.value = data ? data[k][id] : (id==='type' ? 'support' : DEF[id]||'');
+    }
+    $(`${k}_name`).value = data ? (k==='A'?'예시: 지원금 조건':'예시: 자급제+알뜰폰') : '';
+  }
+  $('out').style.display='none';
+  render();
+}
+
+$('forms').innerHTML = build('A') + build('B');
+$('forms').addEventListener('input', render);
+$('forms').addEventListener('change', render);
+$('sample').onclick = () => fill(SAMPLE);
+$('reset').onclick = () => fill(null);
+$('copy').onclick = async () => {
+  const btn = $('copy'), out = $('out');
+  if(!report){ btn.textContent = '먼저 숫자를 입력해 주세요'; return; }
+  out.value = report; out.style.display = 'block';
+  try { await navigator.clipboard.writeText(report); btn.textContent = '복사했습니다. 카페에 붙여넣으세요'; }
+  catch(e) { out.select(); btn.textContent = '아래 글을 길게 눌러 복사하세요'; }
+};
+render();
+if(location.hash==='#demo') fill(SAMPLE);
+</script>
+</body>
+</html>
